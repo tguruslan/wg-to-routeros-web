@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WireGuard → MikroTik RouterOS Конвертер</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>WireGuard → MikroTik RouterOS</h1>
+      <p class="subtitle">Конвертація конфігурації WireGuard (<code>.conf</code>) у команди RouterOS v7 прямо у браузері. Ключі не передаються на сервер.</p>
+    </header>
+
+    <main class="grid">
+      <section class="card">
+        <h2>1. Вхідні дані</h2>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="interfaceName">Назва інтерфейсу / таблиці</label>
+            <input type="text" id="interfaceName" value="hosting" placeholder="напр. hosting або wg0" />
+          </div>
+          <div class="field small">
+            <label for="listenPort">Listen Port</label>
+            <input type="number" id="listenPort" value="13231" min="1" max="65535" />
+          </div>
+          <div class="field small">
+            <label for="mtu">MTU</label>
+            <input type="number" id="mtu" value="1280" min="576" max="9000" />
+          </div>
+        </div>
+
+        <label class="checkbox-label">
+          <input type="checkbox" id="resolveDns" checked />
+          <span>Резолвити домен Endpoint в IP через DNS-over-HTTPS (як <code>socket.gethostbyname</code>)</span>
+        </label>
+
+        <div id="dropZone" class="drop-zone">
+          <input type="file" id="fileInput" accept=".conf,.txt" hidden />
+          <span>Перетягніть <code>.conf</code> файл сюди або <button type="button" id="browseBtn" class="link-btn">виберіть файл</button></span>
+        </div>
+
+        <div class="field">
+          <label for="wgInput">Або вставте вміст WireGuard <code>.conf</code>:</label>
+          <textarea id="wgInput" rows="12" spellcheck="false" placeholder="[Interface]
+PrivateKey = ...
+Address = 10.0.0.2/32
+
+[Peer]
+PublicKey = ...
+AllowedIPs = 0.0.0.0/0
+Endpoint = vpn.example.com:51820"></textarea>
+        </div>
+
+        <div class="actions">
+          <button type="button" id="convertBtn" class="btn primary">Конвертувати</button>
+          <button type="button" id="clearBtn" class="btn secondary">Очистити</button>
+        </div>
+
+        <div id="statusMsg" class="status" hidden></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>2. Конфігурація RouterOS</h2>
+          <div class="header-actions">
+            <button type="button" id="copyBtn" class="btn secondary" disabled>Копіювати</button>
+            <button type="button" id="downloadBtn" class="btn secondary" disabled>Завантажити .rsc</button>
+          </div>
+        </div>
+
+        <textarea id="rosOutput" rows="20" readonly spellcheck="false" placeholder="Тут з'являться згенеровані команди для MikroTik RouterOS..."></textarea>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
