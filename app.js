@@ -220,6 +220,7 @@ async function generate() {
     );
     lines.push(
       `/ip route add disabled=no distance=1 dst-address=0.0.0.0/0 gateway=${dName} pref-src="" routing-table=${dName} scope=30 suppress-hw-offload=no target-scope=10`
+      `/ip route add disabled=no distance=1 dst-address=0.0.0.0/0 gateway=${dName} pref-src="" routing-table=${dName} scope=30 target-scope=10`
     );
 
     if (hasIPv6) {
