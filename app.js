@@ -206,9 +206,6 @@ async function generate() {
     lines.push(
       `/interface wireguard add listen-port=${listenPort} mtu=${mtu} name=${dName} private-key="${privateKey}"`
     );
-    lines.push(
-      `/interface wireguard peers add allowed-address=${allowedIps.join(',')} endpoint-address=${endpointAddress} endpoint-port=${port} interface=${dName} public-key="${publicKey}"`
-    );
     let peerCmd = `/interface wireguard peers add allowed-address=${allowedIps.join(',')} endpoint-address=${endpointAddress} endpoint-port=${port} interface=${dName} public-key="${publicKey}"`;
     if (presharedKey) {
       peerCmd += ` preshared-key="${presharedKey}"`;
