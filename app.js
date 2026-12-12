@@ -67,6 +67,11 @@ function getSingle(sections, section, key) {
   return vals[0];
 }
 
+function getOptionalSingle(sections, section, key) {
+  const vals = sections[section]?.[key];
+  return vals && vals.length ? vals[0] : '';
+}
+
 function getList(sections, section, key) {
   const vals = sections[section]?.[key];
   if (!vals || !vals.length) {
@@ -170,6 +175,8 @@ async function generate() {
     const sections = parseWireGuardConfig(raw);
     const privateKey = getSingle(sections, 'interface', 'privatekey');
     const publicKey = getSingle(sections, 'peer', 'publickey');
+    const presharedKey = getOptionalSingle(sections, 'peer', 'presharedkey');
+    const persistentKeepalive = getOptionalSingle(sections, 'peer', 'persistentkeepalive');
     const endpointRaw = getSingle(sections, 'peer', 'endpoint');
     const addresses = getList(sections, 'interface', 'address');
     const allowedIps = getList(sections, 'peer', 'allowedips');
@@ -202,6 +209,15 @@ async function generate() {
     lines.push(
       `/interface wireguard peers add allowed-address=${allowedIps.join(',')} endpoint-address=${endpointAddress} endpoint-port=${port} interface=${dName} public-key="${publicKey}"`
     );
+    let peerCmd = `/interface wireguard peers add allowed-address=${allowedIps.join(',')} endpoint-address=${endpointAddress} endpoint-port=${port} interface=${dName} public-key="${publicKey}"`;
+    if (presharedKey) {
+      peerCmd += ` preshared-key="${presharedKey}"`;
+    }
+    if (persistentKeepalive) {
+      const keepaliveVal = /^\d+$/.test(persistentKeepalive) ? `${persistentKeepalive}s` : persistentKeepalive;
+      peerCmd += ` persistent-keepalive=${keepaliveVal}`;
+    }
+    lines.push(peerCmd);
 
     for (const ip of addresses) {
       const bareIp = ip.split('/')[0];
@@ -219,7 +235,6 @@ async function generate() {
       `/ip firewall mangle add action=mark-routing chain=prerouting dst-address-list=${dName} new-routing-mark=${dName} passthrough=no`
     );
     lines.push(
-      `/ip route add disabled=no distance=1 dst-address=0.0.0.0/0 gateway=${dName} pref-src="" routing-table=${dName} scope=30 suppress-hw-offload=no target-scope=10`
       `/ip route add disabled=no distance=1 dst-address=0.0.0.0/0 gateway=${dName} pref-src="" routing-table=${dName} scope=30 target-scope=10`
     );
 
